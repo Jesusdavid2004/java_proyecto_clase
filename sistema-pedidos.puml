@@ -1,0 +1,546 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+left to right direction
+
+title Sistema de Pedidos por Capas (completo)
+
+' ========================
+' CONTROLLER
+' ========================
+package controller {
+  together {
+    class ClienteController {
+      +obtenerClientes() : List<Cliente>
+      +obtenerClientePorId(id: Long) : Cliente
+      +guardarCliente(cliente: Cliente) : Cliente
+      +actualizarCliente(id: Long, cliente: Cliente) : Cliente
+      +eliminarCliente(id: Long) : void
+    }
+
+    class ProductoController {
+      +obtenerProductos() : List<Producto>
+      +obtenerProductoPorId(id: Long) : Producto
+      +guardarProducto(producto: Producto) : Producto
+      +actualizarProducto(id: Long, producto: Producto) : Producto
+      +eliminarProducto(id: Long) : void
+    }
+
+    class PedidoController {
+      +crearPedido(clienteId: Long) : Pedido
+      +agregarProducto(pedidoId: Long, productoId: Long, cantidad: int) : Pedido
+      +registrarEnvio(pedidoId: Long, tipo: TipoEnvio) : Pedido
+      +buscarPedido(id: Long) : Pedido
+      +listarPedidos() : List<Pedido>
+      +confirmarPedido(pedidoId: Long) : Pedido
+      +calcularTotalPedido(pedidoId: Long) : double
+    }
+
+    class PagoController {
+      +crearPago(monto: double, pedidoId: Long) : Pago
+      +listarPagos() : List<Pago>
+      +obtenerPagoPorId(id: Long) : Pago
+    }
+
+    class TransaccionController {
+      +listarTransacciones() : List<Transaccion>
+      +obtenerTransaccionPorId(id: Long) : Transaccion
+    }
+  }
+}
+
+' ========================
+' SERVICE
+' ========================
+package service {
+  together {
+    interface IClienteService {
+      +obtenerClientes() : List<Cliente>
+      +obtenerClientePorId(id: Long) : Optional<Cliente>
+      +guardarCliente(cliente: Cliente) : Cliente
+      +actualizarCliente(id: Long, cliente: Cliente) : Cliente
+      +eliminarCliente(id: Long) : void
+    }
+
+    interface IProductoService {
+      +obtenerProductos() : List<Producto>
+      +obtenerProductoPorId(id: Long) : Optional<Producto>
+      +guardarProducto(producto: Producto) : Producto
+      +actualizarProducto(id: Long, producto: Producto) : Producto
+      +eliminarProducto(id: Long) : void
+    }
+
+    interface IPedidoService {
+      +crearPedido(clienteId: Long) : Pedido
+      +agregarProducto(pedidoId: Long, productoId: Long, cantidad: int) : Pedido
+      +registrarEnvio(pedidoId: Long, tipo: TipoEnvio) : Pedido
+      +buscarPorId(id: Long) : Pedido
+      +listarPedidos() : List<Pedido>
+      +calcularTotalPedido(pedidoId: Long) : double
+      +confirmarPedido(pedidoId: Long) : Pedido
+    }
+
+    interface IPagoService {
+      +crearPago(monto: double, pedidoId: Long) : Pago
+      +listarPagos() : List<Pago>
+      +obtenerPagoPorId(id: Long) : Optional<Pago>
+    }
+
+    interface ITransaccionService {
+      +listarTransacciones() : List<Transaccion>
+      +obtenerTransaccionPorId(id: Long) : Optional<Transaccion>
+    }
+  }
+
+  together {
+    class ClienteService {
+      +obtenerClientes() : List<Cliente>
+      +obtenerClientePorId(id: Long) : Optional<Cliente>
+      +guardarCliente(cliente: Cliente) : Cliente
+      +actualizarCliente(id: Long, cliente: Cliente) : Cliente
+      +eliminarCliente(id: Long) : void
+    }
+
+    class ProductoService {
+      +obtenerProductos() : List<Producto>
+      +obtenerProductoPorId(id: Long) : Optional<Producto>
+      +guardarProducto(producto: Producto) : Producto
+      +actualizarProducto(id: Long, producto: Producto) : Producto
+      +eliminarProducto(id: Long) : void
+    }
+
+    class PedidoService {
+      +crearPedido(clienteId: Long) : Pedido
+      +agregarProducto(pedidoId: Long, productoId: Long, cantidad: int) : Pedido
+      +registrarEnvio(pedidoId: Long, tipo: TipoEnvio) : Pedido
+      +buscarPorId(id: Long) : Pedido
+      +listarPedidos() : List<Pedido>
+      +calcularTotalPedido(pedidoId: Long) : double
+      +confirmarPedido(pedidoId: Long) : Pedido
+    }
+
+    class PagoService {
+      +crearPago(monto: double, pedidoId: Long) : Pago
+      +listarPagos() : List<Pago>
+      +obtenerPagoPorId(id: Long) : Optional<Pago>
+    }
+
+    class TransaccionService {
+      +listarTransacciones() : List<Transaccion>
+      +obtenerTransaccionPorId(id: Long) : Optional<Transaccion>
+    }
+  }
+}
+
+' ========================
+' REPOSITORY
+' ========================
+package repository {
+  together {
+    interface ClienteRepository {
+      +save(cliente: Cliente) : Cliente
+      +findById(id: Long) : Optional<Cliente>
+      +findAll() : List<Cliente>
+      +existsById(id: Long) : boolean
+      +deleteById(id: Long) : void
+    }
+
+    interface ProductoRepository {
+      +save(producto: Producto) : Producto
+      +findById(id: Long) : Optional<Producto>
+      +findAll() : List<Producto>
+      +existsById(id: Long) : boolean
+      +deleteById(id: Long) : void
+    }
+
+    interface PedidoRepository {
+      +save(pedido: Pedido) : Pedido
+      +findById(id: Long) : Optional<Pedido>
+      +findAll() : List<Pedido>
+    }
+
+    interface PagoRepository {
+      +save(pago: Pago) : Pago
+      +findById(id: Long) : Optional<Pago>
+      +findAll() : List<Pago>
+    }
+
+    interface TransaccionRepository {
+      +findById(id: Long) : Optional<Transaccion>
+      +findAll() : List<Transaccion>
+    }
+  }
+}
+
+' ========================
+' MODEL
+' ========================
+package model {
+
+  ' Interfaces de comportamiento
+  together {
+    interface Calculable {
+      +calcular() : double
+    }
+    interface Auditable {
+      +getCreadoEn() : LocalDateTime
+      +getActualizadoEn() : LocalDateTime
+    }
+    interface Pagable {
+      +esPagable() : boolean
+      +marcarComoPagado() : void
+    }
+  }
+
+  ' Enums
+  together {
+    enum EstadoPedido {
+      CREADO
+      CONFIRMADO
+      PAGADO
+      ENVIADO
+      ENTREGADO
+      CANCELADO
+    }
+
+    enum EstadoPago {
+      PENDIENTE
+      APROBADO
+      RECHAZADO
+      REEMBOLSADO
+    }
+
+    enum TipoEnvio {
+      ESTANDAR
+      EXPRESS
+      INTERNACIONAL
+      DRON
+    }
+
+    enum TipoTransaccion {
+      PAGO
+      DEVOLUCION
+    }
+  }
+
+  ' Abstractas base
+  abstract class Persona {
+    -id : Long
+    -nombre : String
+    -telefono : String
+    -correo : String
+    +getId() : Long
+    +getNombre() : String
+    +getTelefono() : String
+    +getCorreo() : String
+    +setNombre(nombre: String) : void
+    +setTelefono(telefono: String) : void
+    +setCorreo(correo: String) : void
+    {abstract} +validar() : boolean
+  }
+
+  abstract class Transaccion {
+    -id : Long
+    -monto : double
+    -fecha : LocalDate
+    -tipo : TipoTransaccion
+    -creadoEn : LocalDateTime
+    -actualizadoEn : LocalDateTime
+    +getId() : Long
+    +getMonto() : double
+    +getFecha() : LocalDate
+    +getTipo() : TipoTransaccion
+    +getCreadoEn() : LocalDateTime
+    +getActualizadoEn() : LocalDateTime
+    +esMontoValido() : boolean
+    {abstract} +procesar() : void
+  }
+
+  abstract class Envio {
+    -id : Long
+    -pesoTotalKg : double
+    -costo : double
+    -pedido : Pedido
+    +getId() : Long
+    +getPesoTotalKg() : double
+    +getCosto() : double
+    +getPedido() : Pedido
+    +setPesoTotalKg(kg: double) : void
+    +setPedido(pedido: Pedido) : void
+    {abstract} +calcular() : double
+    {abstract} +getTipo() : TipoEnvio
+  }
+
+  ' Clases concretas
+  together {
+    class Cliente {
+      -direccion : String
+      -pedidos : List<Pedido>
+      +getDireccion() : String
+      +getPedidos() : List<Pedido>
+      +setDireccion(direccion: String) : void
+      +validar() : boolean
+      +tienePedidosPendientes() : boolean
+    }
+
+    class Producto {
+      -id : Long
+      -nombre : String
+      -precio : double
+      -pesoKg : double
+      -stock : int
+      -detalles : List<DetallePedido>
+      +getId() : Long
+      +getNombre() : String
+      +getPrecio() : double
+      +getPesoKg() : double
+      +getStock() : int
+      +hayStock(cantidad: int) : boolean
+      +reducirStock(cantidad: int) : void
+      +setNombre(nombre: String) : void
+      +setPrecio(precio: double) : void
+      +setPesoKg(pesoKg: double) : void
+    }
+
+    class Pedido {
+      -id : Long
+      -fecha : LocalDate
+      -estado : EstadoPedido
+      -subtotal : double
+      -total : double
+      -creadoEn : LocalDateTime
+      -actualizadoEn : LocalDateTime
+      -cliente : Cliente
+      -detalles : List<DetallePedido>
+      -pago : Pago
+      -envio : Envio
+      +agregarDetalle(detalle: DetallePedido) : void
+      +calcularSubtotal() : double
+      +calcularPesoTotal() : double
+      +calcularTotal() : double
+      +calcular() : double
+      +confirmar() : void
+      +marcarPagado() : void
+      +marcarEnviado() : void
+      +esPagable() : boolean
+      +marcarComoPagado() : void
+      +getCreadoEn() : LocalDateTime
+      +getActualizadoEn() : LocalDateTime
+      +getId() : Long
+      +getFecha() : LocalDate
+      +getEstado() : EstadoPedido
+      +getCliente() : Cliente
+      +getDetalles() : List<DetallePedido>
+      +getPago() : Pago
+      +getEnvio() : Envio
+      +setEnvio(envio: Envio) : void
+      +asociarPago(pago: Pago) : void
+    }
+
+    class DetallePedido {
+      -id : Long
+      -cantidad : int
+      -precioUnitario : double
+      -producto : Producto
+      -pedido : Pedido
+      +calcular() : double
+      +calcularPeso() : double
+      +getId() : Long
+      +getCantidad() : int
+      +getPrecioUnitario() : double
+      +getProducto() : Producto
+      +getPedido() : Pedido
+      +setCantidad(cantidad: int) : void
+    }
+
+    class EnvioEstandar {
+      -diasEntrega : int
+      +calcular() : double
+      +getTipo() : TipoEnvio
+      +getDiasEntrega() : int
+    }
+
+    class EnvioExpress {
+      -recargo : double
+      +calcular() : double
+      +getTipo() : TipoEnvio
+      +getRecargo() : double
+    }
+
+    class EnvioDron {
+      -alturaMaximaM : double
+      +calcular() : double
+      +getTipo() : TipoEnvio
+      +getAlturaMaximaM() : double
+    }
+
+    class Pago {
+      -estado : EstadoPago
+      -pedido : Pedido
+      -devoluciones : List<Devolucion>
+      +procesarPago() : void
+      +procesar() : void
+      +agregarDevolucion(devolucion: Devolucion) : void
+      +getEstado() : EstadoPago
+      +getPedido() : Pedido
+      +getDevoluciones() : List<Devolucion>
+      +getCreadoEn() : LocalDateTime
+      +getActualizadoEn() : LocalDateTime
+    }
+
+    class Devolucion {
+      -motivo : String
+      -pago : Pago
+      +procesarDevolucion() : void
+      +procesar() : void
+      +getMotivo() : String
+      +getPago() : Pago
+      +getCreadoEn() : LocalDateTime
+      +getActualizadoEn() : LocalDateTime
+    }
+  }
+}
+
+' ========================
+' GUÍAS INVISIBLES PARA ORDENAR
+' ========================
+ClienteController     -[hidden]right- IClienteService
+IClienteService       -[hidden]down-  ClienteService
+ClienteService        -[hidden]right- ClienteRepository
+ClienteRepository     -[hidden]right- Cliente
+
+ProductoController    -[hidden]right- IProductoService
+IProductoService      -[hidden]down-  ProductoService
+ProductoService       -[hidden]right- ProductoRepository
+ProductoRepository    -[hidden]right- Producto
+
+PedidoController      -[hidden]right- IPedidoService
+IPedidoService        -[hidden]down-  PedidoService
+PedidoService         -[hidden]right- PedidoRepository
+PedidoRepository      -[hidden]right- Pedido
+
+PagoController        -[hidden]right- IPagoService
+IPagoService          -[hidden]down-  PagoService
+PagoService           -[hidden]right- PagoRepository
+PagoRepository        -[hidden]right- Pago
+
+TransaccionController -[hidden]right- ITransaccionService
+ITransaccionService   -[hidden]down-  TransaccionService
+TransaccionService    -[hidden]right- TransaccionRepository
+TransaccionRepository -[hidden]right- Transaccion
+
+' ordenar model columna
+Persona       -[hidden]down- Cliente
+Cliente       -[hidden]down- Pedido
+Pedido        -[hidden]down- Pago
+Pago          -[hidden]down- Devolucion
+
+Transaccion   -[hidden]down- Envio
+Envio         -[hidden]down- EnvioEstandar
+EnvioEstandar -[hidden]down- EnvioExpress
+EnvioExpress  -[hidden]down- EnvioDron
+Producto      -[hidden]down- DetallePedido
+
+Calculable  -[hidden]right- Auditable
+Auditable   -[hidden]right- Pagable
+
+EstadoPedido -[hidden]right- EstadoPago
+EstadoPago   -[hidden]right- TipoEnvio
+TipoEnvio    -[hidden]right- TipoTransaccion
+
+' ========================
+' HERENCIA
+' ========================
+Persona     <|-- Cliente
+Transaccion <|-- Pago
+Transaccion <|-- Devolucion
+Envio       <|-- EnvioEstandar
+Envio       <|-- EnvioExpress
+Envio       <|-- EnvioDron
+
+' ========================
+' REALIZACIÓN (interfaces de comportamiento)
+' ========================
+Pedido        ..|> Calculable
+DetallePedido ..|> Calculable
+Envio         ..|> Calculable
+Pedido        ..|> Auditable
+Transaccion   ..|> Auditable
+Pedido        ..|> Pagable
+
+' ========================
+' REALIZACIÓN ServiceImpl -> Interface
+' ========================
+ClienteService     ..|> IClienteService
+ProductoService    ..|> IProductoService
+PedidoService      ..|> IPedidoService
+PagoService        ..|> IPagoService
+TransaccionService ..|> ITransaccionService
+
+' ========================
+' DEPENDENCIAS CAPAS
+' ========================
+ClienteController     ..> IClienteService     : usa
+ProductoController    ..> IProductoService    : usa
+PedidoController      ..> IPedidoService      : usa
+PagoController        ..> IPagoService        : usa
+TransaccionController ..> ITransaccionService : usa
+
+ClienteController     ..> Cliente     : DTO/entidad
+ProductoController    ..> Producto    : DTO/entidad
+PedidoController      ..> Pedido      : DTO/entidad
+PedidoController      ..> TipoEnvio   : usa
+PagoController        ..> Pago        : DTO/entidad
+TransaccionController ..> Transaccion : DTO/entidad
+
+IClienteService     ..> Cliente     : gestiona
+IProductoService    ..> Producto    : gestiona
+IPedidoService      ..> Pedido      : gestiona
+IPedidoService      ..> TipoEnvio   : usa
+IPagoService        ..> Pago        : gestiona
+ITransaccionService ..> Transaccion : gestiona
+
+ClienteService     ..> ClienteRepository     : persiste
+ProductoService    ..> ProductoRepository    : persiste
+PedidoService      ..> PedidoRepository      : persiste
+PedidoService      ..> ClienteRepository     : consulta
+PedidoService      ..> ProductoRepository    : consulta
+PagoService        ..> PagoRepository        : persiste
+PagoService        ..> PedidoRepository      : valida
+TransaccionService ..> TransaccionRepository : consulta
+
+ClienteService  ..> Cliente       : opera
+ProductoService ..> Producto      : opera
+PedidoService   ..> Pedido        : opera
+PedidoService   ..> DetallePedido : crea
+PedidoService   ..> Envio         : registra
+PedidoService   ..> Pago          : asocia
+PedidoService   ..> TipoEnvio     : usa
+PagoService     ..> Pago          : procesa
+PagoService     ..> Pedido        : valida
+PagoService     ..> Devolucion    : registra
+TransaccionService ..> Transaccion : consulta
+
+ClienteRepository     ..> Cliente     : gestiona
+ProductoRepository    ..> Producto    : gestiona
+PedidoRepository      ..> Pedido      : gestiona
+PagoRepository        ..> Pago        : gestiona
+TransaccionRepository ..> Transaccion : gestiona
+
+' ========================
+' ASOCIACIONES DEL DOMINIO
+' ========================
+Cliente       "1" --   "0..*" Pedido        : realiza
+Pedido        "1" *--  "1..*" DetallePedido : contiene
+DetallePedido "*" -->  "1"    Producto      : referencia
+Pedido        "1" -->  "0..1" Envio         : usa
+Pedido        "1" -->  "0..1" Pago          : genera
+Pago          "1" *--  "0..*" Devolucion    : genera
+
+Pedido      --> EstadoPedido
+Pago        --> EstadoPago
+Envio       --> TipoEnvio
+Transaccion --> TipoTransaccion
+@enduml
